@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <title>Просмотр записи - Минстрой ДНР</title>
+    <style>
+        :root {
+            --primary-color: #143261;
+            --secondary-color: #214b8f;
+            --accent-color: #3498db;
+            --light-bg: #f8f9fa;
+            --border-color: #d1d1d1;
+            --text-light: #ffffff;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: "Montserrat", sans-serif;
+            font-weight: 500;
+            font-size: 16px;
+            color: var(--primary-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-color: #f5f7fa;
+        }
+        
+        .wrapper_header {
+            width: 100%;
+            background-color: white;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header {
+            width: 90%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 15px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .logo_box {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo_box img {
+            width: 60px;
+            height: auto;
+            margin-right: 20px;
+            transition: var(--transition);
+        }
+        
+        .logo_box:hover img {
+            transform: scale(1.05);
+        }
+        
+        .title_header {
+            font-size: 17px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+        
+        .wrapper_log_exit {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .nick_person {
+            padding: 6px 12px;
+            background-color: #f0f4f9;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+        
+        .nick_person.admin a {
+            font-weight: 600;
+            color: var(--primary-color);
+            text-decoration: none;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 2px;
+            transition: var(--transition);
+        }
+        
+        .nick_person.admin a:hover {
+            color: var(--accent-color);
+        }
+        
+        .wrapper_log_exit a {
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: var(--transition);
+            font-weight: 500;
+            padding: 8px 16px;
+            background-color: #f0f4f9;
+            border-radius: 6px;
+        }
+        
+        .wrapper_log_exit a:hover {
+            background-color: #e0e8f5;
+            color: var(--secondary-color);
+        }
+        
+        .detail-container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 30px auto;
+            padding-bottom: 40px;
+        }
+        
+        .detail-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+        
+        .detail-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .detail-actions {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .detail-action-btn {
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 3px 8px rgba(20, 50, 97, 0.2);
+        }
+        
+        .btn-secondary {
+            background-color: #f0f4f9;
+            color: var(--primary-color);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #e0e8f5;
+            transform: translateY(-2px);
+        }
+        
+        .detail-section {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        
+        .detail-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .detail-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+        }
+        
+        .detail-value {
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--primary-color);
+            padding: 8px 12px;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .detail-section-title {
+            grid-column: 1 / -1;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-top: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .detail-map {
+            grid-column: 1 / -1;
+            height: 300px;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 1200px) {
+            .detail-container {
+                width: 95%;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .header {
+                width: 95%;
+            }
+            
+            .detail-section {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 12px 0;
+            }
+            
+            .logo_box {
+                justify-content: center;
+                text-align: center;
+            }
+            
+            .title_header {
+                text-align: center;
+            }
+            
+            .wrapper_log_exit {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .detail-card {
+                padding: 20px;
+                gap: 20px;
+            }
+            
+            .detail-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+            
+            .detail-actions {
+                width: 100%;
+            }
+            
+            .detail-action-btn {
+                flex: 1;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .wrapper_log_exit {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .nick_person, .wrapper_log_exit a {
+                width: 100%;
+                text-align: center;
+            }
+            
+            .detail-container {
+                margin: 20px auto;
+            }
+            
+            .detail-card {
+                padding: 15px;
+            }
+            
+            .detail-title {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper_header">
+        <div class="header">
+            <div class="logo_box">
+                <a href="/" style="display: flex; align-items: center; text-decoration: none; color: inherit;">
+                    <img src="/static/img/image.png" alt="Логотип">
+                    <p class="title_header">Справочник сведений о кладбищах и местах захоронений на них</p>
+                </a>
+            </div>
+            <div class="wrapper_log_exit">
+                <div class="nick_person {% if types == -1 %}admin{% endif %}">
+                    {% if types == -1 %}
+                        <a href="/admin">Администратор</a>
+                    {% else %}
+                        {{ list_obr[types] }}
+                    {% endif %}
+                </div>
+                <a href="/logout">Выйти</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="detail-container">
+        <div class="detail-card">
+            <div class="detail-header">
+                <h1 class="detail-title">{% if item %}{{ item.NAME3 }}{% else %}Запись не найдена{% endif %}</h1>
+                <div class="detail-actions">
+                    {% if item and (item.AUTHOR == nickid or nickid == 0) %}
+                    <a href="/edit/{{ item.ID }}" class="detail-action-btn btn-primary">Редактировать</a>
+                    {% endif %}
+                    <a href="/" class="detail-action-btn btn-secondary">К списку</a>
+                </div>
+            </div>
+            
+            {% if item %}
+            <div class="detail-section">
+                <div class="detail-group">
+                    <span class="detail-label">Юридический адрес</span>
+                    <div class="detail-value">{{ item.LEGAL_ADDRESS16 }}</div>
+                </div>
+                
+                <div class="detail-group">
+                    <span class="detail-label">Фактический адрес</span>
+                    <div class="detail-value">{{ item.LOCATION_ADDRESS17 }}</div>
+                </div>
+                
+                <div class="detail-group">
+                    <span class="detail-label">ОГРН</span>
+                    <div class="detail-value">{{ item.OGRN18 }}</div>
+                </div>
+                
+                <div class="detail-group">
+                    <span class="detail-label">ИНН</span>
+                    <div class="detail-value">{{ item.INN19 }}</div>
+                </div>
+                
+                <div class="detail-group">
+                    <span class="detail-label">КПП</span>
+                    <div class="detail-value">{{ item.KPP20 }}</div>
+                </div>
+                
+                <div class="detail-group">
+                    <span class="detail-label">ОКТМО</span>
+                    <div class="detail-value">{{ item.OKTMO21 }}</div>
+                </div>
+                
+                <div class="detail-group">
+                    <span class="detail-label">ОКАТО</span>
+                    <div class="detail-value">{{ item.REGOKATO22 }}</div>
+                </div>
+            </div>
+            
+            {% if item.COORDINATES_LATITUDE_LONGITUDE10 %}
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    // Проверяем наличие координат
+                    const coordinates = "{{ item.COORDINATES_LATITUDE_LONGITUDE10 }}";
+                    if (coordinates && coordinates.includes(',')) {
+                        try {
+                            // Парсим координаты
+                            const [lat, lon] = coordinates.split(',').map(c => parseFloat(c.trim()));
+                            
+                            // Загружаем карту
+                            const mapContainer = document.getElementById('map');
+                            if (mapContainer) {
+                                // Подключаем OpenStreetMap через iframe
+                                mapContainer.innerHTML = `
+                                    <iframe 
+                                        width="100%" 
+                                        height="100%" 
+                                        frameborder="0" 
+                                        scrolling="no" 
+                                        marginheight="0" 
+                                        marginwidth="0" 
+                                        src="https://www.openstreetmap.org/export/embed.html?bbox=${lon-0.01}%2C${lat-0.01}%2C${lon+0.01}%2C${lat+0.01}&amp;layer=mapnik&amp;marker=${lat}%2C${lon}" 
+                                        style="border: 1px solid #ddd; border-radius: 8px;">
+                                    </iframe>
+                                    <br/>
+                                    <small>
+                                        <a href="https://www.openstreetmap.org/?mlat=${lat}&amp;mlon=${lon}#map=15/${lat}/${lon}" target="_blank">
+                                            Просмотреть на большой карте
+                                        </a>
+                                    </small>
+                                `;
+                            }
+                        } catch (e) {
+                            console.error('Error initializing map:', e);
+                            const mapContainer = document.getElementById('map');
+                            if (mapContainer) {
+                                mapContainer.innerHTML = '<p style="padding: 20px; text-align: center;">Не удалось загрузить карту. Проверьте формат координат.</p>';
+                            }
+                        }
+                    }
+                });
+            </script>
+            {% endif %}
+            {% else %}
+            <div class="detail-section">
+                <p style="grid-column: 1 / -1; text-align: center; padding: 30px;">Запись не найдена или была удалена.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>">
+                    <span class="detail-label">ID записи</span>
+                    <div class="detail-value">{{ item.ID }}</div>
+                </div>
+                
+                <div class="detail-group">
+                    <span class="detail-label">ID кладбища/территории</span>
+                    <div class="detail-value">{{ item.ID2 }}</div>
+                </div>
+                
+                <div class="detail-group">
+                    <span class="detail-label">Муниципальное образование</span>
+                    <div class="detail-value">{{ list_obr[item.MIN_OBR] }}</div>
+                </div>
+                
+                <div class="detail-group">
+                    <span class="detail-label">Название кладбища</span>
+                    <div class="detail-value">{{ item.NAME3 }}</div>
+                </div>
+                
+                <div class="detail-group">
+                    <span class="detail-label">Тип кладбища</span>
+                    <div class="detail-value">{{ list_type[item.TYPE_CEMETERY4] }}</div>
+                </div>
+                
+                <div class="detail-group">
+                    <span class="detail-label">Статус кладбища</span>
+                    <div class="detail-value">{{ list_status[item.VALID5] }}</div>
+                </div>
+                
+                <div class="detail-group">
+                    <span class="detail-label">Количество фактических захоронений</span>
+                    <div class="detail-value">{{ item.QUANTITY_ACTUAL_BURIALS6 }}</div>
+                </div>
+                
+                <div class="detail-group">
+                    <span class="detail-label">Количество плановых захоронений</span>
+                    <div class="detail-value">{{ item.QUANTITY_PLANNED_BURIALS7 }}</div>
+                </div>
+                
+                <div class="detail-group">
+                    <span class="detail-label">Дата создания</span>
+                    <div class="detail-value">{{ item.TIME|datetime }}</div>
+                </div>
+                
+                <div class="detail-group">
+                    <span class="detail-label">Дата изменения</span>
+                    <div class="detail-value">{{ item.TIME_SET|datetime }}</div>
+                </div>
+                
+                <h3 class="detail-section-title">Местоположение</h3>
+                
+                <div class="detail-group">
+                    <span class="detail-label">Адрес</span>
+                    <div class="detail-value">{{ item.ADDRESS8 }}</div>
+                </div>
+                
+                <div class="detail-group">
+                    <span class="detail-label">Кадастровый номер</span>
+                    <div class="detail-value">{{ item.CADASTRAL_NUMBER9 }}</div>
+                </div>
+                
+                <div class="detail-group">
+                    <span class="detail-label">Координаты</span>
+                    <div class="detail-value">{{ item.COORDINATES_LATITUDE_LONGITUDE10 }}</div>
+                </div>
+                
+                <div class="detail-group">
+                    <span class="detail-label">Площадь</span>
+                    <div class="detail-value">{{ item.AREA11 }}</div>
+                </div>
+                
+                {% if item.COORDINATES_LATITUDE_LONGITUDE10 %}
+                <div id="map" class="detail-map"></div>
+                {% endif %}
+                
+                <h3 class="detail-section-title">Правовая информация</h3>
+                
+                <div class="detail-group">
+                    <span class="detail-label">Вид собственности</span>
+                    <div class="detail-value">{{ item.TYPE_PROPERTY12 }}</div>
+                </div>
+                
+                <div class="detail-group">
+                    <span class="detail-label">Правообладатель</span>
+                    <div class="detail-value">{{ item.OWNER13 }}</div>
+                </div>
+                
+                <div class="detail-group">
+                    <span class="detail-label">Правоустанавливающие документы</span>
+                    <div class="detail-value">{{ item.TITLE_DOCUMENTS14 }}</div>
+                </div>
+                
+                <h3 class="detail-section-title">Данные организации</h3>
+                
+                <div class="detail-group">
+                    <span class="detail-label">Наименование организации</span>
+                    <div class="detail-value">{{ item.ORGANIZATION_NAME15 }}</div>
+                </div>
+                
+                <div class="detail-group

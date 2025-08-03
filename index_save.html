@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="/static/css/style.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <title>Минстрой ДНР</title>
+    <style>
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #3498db;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loader-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        
+        .table-container {
+            position: relative;
+        }
+        
+        #cemetery-table {
+            width: 100%;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper_header">
+        <div class="header">
+            <div class="logo_box">
+                <a href="/"><img src="/static/img/image.png"></a>
+                <p class="title_header">Справочник сведений о кладбищах и местах захоронений на них</p>
+            </div>
+            <div class="wrapper_log_exit">
+                <div class="nick_person">
+                    {% if types == -1 %}
+                    Администратор
+                    {% else %}
+                    {{ list_obr[types] }}
+                    {% endif %}
+                </div>
+                <a href="/logout">Выйти</a>
+            </div>
+        </div>
+    </div>
+    <div class="body_table">
+        <div class="buttons_box">
+            <a href="/add"><img src="/static/img/add.svg">Добавить</a>
+            {% if nickid != 0 %}
+            <label><input type="checkbox" id="Person_check"> Только этого пользователя</label>
+            {% endif %}
+        </div>
+        <div class="wrapper_table">
+            <div class="table-container">
+                <div class="loader-container" id="loader-container">
+                    <div class="loader"></div>
+                </div>
+                <table id="cemetery-table">
+                    <thead>
+                        <tr>
+                            <th>Муниципальное образование</th>
+                            <th>Последнее изменение</th>
+                            <th>Тип кладбища/территории захоронений</th>
+                            <th>Статус кладбища</th>
+                            <th>Количество фактических захоронений</th>
+                            <th>Адрес кладбища/территории захоронения</th>
+                            <th>Кадастровый номер</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cemetery-body">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+<script>
+    function showLoader() {
+        document.getElementById('loader-container').classList.remove('hidden');
+    }
+    
+    function hideLoader() {
+        document.getElementById('loader-container').classList.add('hidden');
+    }
+
+    function openDetails(id) {
+        window.location.href = "/form/" + id;
+    }
+    
+    function openDetailsByAttr(row) {
+        const id = row.getAttribute("data-id");
+        if (id) {
+            window.location.href = "/form/" + id;
+        }
+    }
+
+    function update_by_id(){
+        showLoader();
+        const list_obr = {{ list_obr | tojson }};
+        const list_type = {{ list_type | tojson }};
+        const list_status = {{ list_status | tojson }};
+
+        fetch("/api/v2/get_table_person")
+        .then(res => res.json())
+        .then(data => {
+            const tbody = document.getElementById("cemetery-body");
+            tbody.innerHTML = "";
+
+            data.forEach(item => {
+                const row = document.createElement("tr");
+                row.setAttribute("data-id", item.ID);
+                row.setAttribute("ondblclick", "openDetailsByAttr(this)");
+                row.style.cursor = "pointer";
+                row.innerHTML = `
+                    <td>${list_obr[item.MIN_OBR] || ""}</td>
+                    <td>${new Date(item.TIME_SET * 1000).toLocaleString()}</td>
+                    <td>${list_type[item.TYPE_CEMETERY4] || ""}</td>
+                    <td>${list_status[item.VALID5] || ""}</td>
+                    <td>${item.QUANTITY_ACTUAL_BURIALS6 || ""}</td>
+                    <td>${item.LOCATION_ADDRESS17 || ""}</td>
+                    <td>${item.CADASTRAL_NUMBER9 || ""}</td>
+                `;
+                tbody.appendChild(row);
+            });
+            hideLoader();
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            hideLoader();
+        });
+    }
+
+    function update(){
+        showLoader();
+        const list_obr = {{ list_obr | tojson }};
+        const list_type = {{ list_type | tojson }};
+        const list_status = {{ list_status | tojson }};
+
+        fetch("/api/v2/get_table")
+        .then(res => res.json())
+        .then(data => {
+            const tbody = document.getElementById("cemetery-body");
+            tbody.innerHTML = "";
+
+            data.forEach(item => {
+                const row = document.createElement("tr");
+                row.setAttribute("data-id", item.ID);
+                row.setAttribute("ondblclick", "openDetailsByAttr(this)");
+                row.style.cursor = "pointer";
+                row.innerHTML = `
+                    <td>${list_obr[item.MIN_OBR] || ""}</td>
+                    <td>${new Date(item.TIME * 1000).toLocaleString()}</td>
+                    <td>${list_type[item.TYPE_CEMETERY4] || ""}</td>
+                    <td>${list_status[item.VALID5] || ""}</td>
+                    <td>${item.QUANTITY_ACTUAL_BURIALS6 || ""}</td>
+                    <td>${item.LOCATION_ADDRESS17 || ""}</td>
+                    <td>${item.CADASTRAL_NUMBER9 || ""}</td>
+                `;
+                tbody.appendChild(row);
+            });
+            hideLoader();
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            hideLoader();
+        });
+    }
+    
+    function checkBoxStatus() {
+        {% if nickid != 0 %}
+        document.getElementById("Person_check").addEventListener("change", function() {
+            const tbody = document.getElementById("cemetery-body");
+            tbody.innerHTML = "";
+            
+            if (this.checked) {
+                update_by_id();
+            } else {
+                update();
+            }
+        });
+        {% endif %}
+    }
+    
+    document.addEventListener("DOMContentLoaded", function () {
+        checkBoxStatus();
+        update();
+    });
+</script>
+</html>

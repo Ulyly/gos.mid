@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <title>Ошибка - Минстрой ДНР</title>
+    <style>
+        :root {
+            --primary-color: #143261;
+            --secondary-color: #214b8f;
+            --accent-color: #3498db;
+            --light-bg: #f8f9fa;
+            --border-color: #d1d1d1;
+            --text-light: #ffffff;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: "Montserrat", sans-serif;
+            font-weight: 500;
+            font-size: 16px;
+            color: var(--primary-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-color: #f5f7fa;
+        }
+        
+        .wrapper_header {
+            width: 100%;
+            background-color: white;
+            box-shadow: var(--shadow);
+        }
+        
+        .header {
+            width: 90%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 15px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .logo_box {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo_box img {
+            width: 60px;
+            height: auto;
+            margin-right: 20px;
+            transition: var(--transition);
+        }
+        
+        .logo_box:hover img {
+            transform: scale(1.05);
+        }
+        
+        .title_header {
+            font-size: 17px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+        
+        .error-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            margin: 40px auto;
+            max-width: 600px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+        
+        .error-container h2 {
+            font-size: 32px;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+        
+        .error-message {
+            font-size: 18px;
+            margin-bottom: 30px;
+            color: #555;
+            line-height: 1.5;
+        }
+        
+        .back-btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: var(--primary-color);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: var(--transition);
+            box-shadow: 0 2px 8px rgba(20, 50, 97, 0.2);
+        }
+        
+        .back-btn:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(20, 50, 97, 0.3);
+        }
+        
+        .error-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            color: var(--accent-color);
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 12px 0;
+            }
+            
+            .logo_box {
+                justify-content: center;
+                text-align: center;
+            }
+            
+            .title_header {
+                text-align: center;
+            }
+            
+            .error-container {
+                margin: 20px auto;
+                padding: 40px 15px;
+            }
+            
+            .error-container h2 {
+                font-size: 28px;
+            }
+            
+            .error-message {
+                font-size: 16px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .logo_box {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .logo_box img {
+                margin-right: 0;
+            }
+            
+            .error-icon {
+                font-size: 60px;
+            }
+            
+            .error-container h2 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper_header">
+        <div class="header">
+            <div class="logo_box">
+                <a href="/" style="display: flex; align-items: center; text-decoration: none; color: inherit;">
+                    <img src="/static/img/image.png" alt="Логотип">
+                    <p class="title_header">Справочник сведений о кладбищах и местах захоронений на них</p>
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="error-container">
+        <div class="error-icon">⚠️</div>
+        <h2>{% if code is defined %}{{ code }}{% else %}404 - Страница не найдена{% endif %}</h2>
+        <p class="error-message">{% if error_message is defined %}{{ error_message }}{% else %}К сожалению, страница, которую вы ищете, не существует.{% endif %}</p>
+        <a href="/" class="back-btn">Вернуться на главную</a>
+    </div>
+</body>
+</html>

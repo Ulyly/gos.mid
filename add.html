@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <title>{% if item is defined %}Редактирование записи{% else %}Добавление записи{% endif %} - Минстрой ДНР</title>
+    <style>
+        :root {
+            --primary-color: #143261;
+            --secondary-color: #214b8f;
+            --accent-color: #3498db;
+            --danger-color: #e74c3c;
+            --light-bg: #f8f9fa;
+            --border-color: #d1d1d1;
+            --text-light: #ffffff;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: "Montserrat", sans-serif;
+            font-weight: 500;
+            font-size: 16px;
+            color: var(--primary-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-color: #f5f7fa;
+        }
+        
+        .wrapper_header {
+            width: 100%;
+            background-color: white;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header {
+            width: 90%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 15px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .logo_box {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo_box img {
+            width: 60px;
+            height: auto;
+            margin-right: 20px;
+            transition: var(--transition);
+        }
+        
+        .logo_box:hover img {
+            transform: scale(1.05);
+        }
+        
+        .title_header {
+            font-size: 17px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+        
+        .wrapper_log_exit {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .nick_person {
+            padding: 6px 12px;
+            background-color: #f0f4f9;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+        
+        .nick_person.admin a {
+            font-weight: 600;
+            color: var(--primary-color);
+            text-decoration: none;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 2px;
+            transition: var(--transition);
+        }
+        
+        .nick_person.admin a:hover {
+            color: var(--accent-color);
+        }
+        
+        .wrapper_log_exit a {
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: var(--transition);
+            font-weight: 500;
+            padding: 8px 16px;
+            background-color: #f0f4f9;
+            border-radius: 6px;
+        }
+        
+        .wrapper_log_exit a:hover {
+            background-color: #e0e8f5;
+            color: var(--secondary-color);
+        }
+        
+        .body_input {
+            width: 90%;
+            max-width: 1000px;
+            margin: 30px auto;
+            padding-bottom: 40px;
+        }
+        
+        form {
+            width: 100%;
+            background-color: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .form-group > div {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+        
+        label {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--primary-color);
+        }
+        
+        label[style="white-space: nowrap;"] {
+            color: #666;
+            font-size: 14px;
+            font-weight: 400;
+        }
+        
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: var(--transition);
+            color: #333;
+            font-family: inherit;
+            background-color: white;
+        }
+        
+        input[type="text"]:focus:not(.disabled_input),
+        input[type="number"]:focus:not(.disabled_input),
+        select:focus:not(.disabled_input) {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+        
+        .disabled_input {
+            background-color: #f5f5f5;
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+        
+        button {
+            padding: 14px 20px;
+            font-size: 16px;
+            font-weight: 500;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+            margin-top: 10px;
+        }
+        
+        button[type="submit"] {
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 3px 8px rgba(20, 50, 97, 0.2);
+        }
+        
+        button[type="submit"]:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(20, 50, 97, 0.3);
+        }
+        
+        button[type="button"] {
+            background-color: #f0f4f9;
+            color: var(--primary-color);
+        }
+        
+        button[type="button"]:hover {
+            background-color: #e0e8f5;
+            transform: translateY(-2px);
+        }
+        
+        .btn-delete {
+            background-color: #fdeaea;
+            color: var(--danger-color);
+            box-shadow: 0 3px 8px rgba(231, 76, 60, 0.1);
+        }
+        
+        .btn-delete:hover {
+            background-color: #fad3d3;
+            color: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.2);
+        }
+        
+        /* Автодополнение адресов */
+        .search-container {
+            position: relative;
+            width: 100%;
+        }
+        
+        ul {
+            position: absolute;
+            z-index: 1000;
+            background: white;
+            border: 1px solid var(--border-color);
+            list-style: none;
+            padding: 0;
+            margin-top: 4px;
+            width: 100%;
+            display: none;
+            font-size: 14px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        ul li {
+            padding: 10px 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            border-bottom: 1px solid #eee;
+        }
+        
+        ul li:hover {
+            background-color: #f0f4f9;
+        }
+        
+        ul li:last-child {
+            border-bottom: none;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 1200px) {
+            .body_input {
+                width: 95%;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .header {
+                width: 95%;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 12px 0;
+            }
+            
+            .logo_box {
+                justify-content: center;
+                text-align: center;
+            }
+            
+            .title_header {
+                text-align: center;
+            }
+            
+            .wrapper_log_exit {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            form {
+                padding: 20px;
+                gap: 20px;
+            }
+            
+            .form-group > div {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+            
+            .form-group > div label[style="white-space: nowrap;"] {
+                margin-top: -5px;
+                margin-bottom: 5px;
+                font-style: italic;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .wrapper_log_exit {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .nick_person, .wrapper_log_exit a {
+                width: 100%;
+                text-align: center;
+            }
+            
+            .body_input {
+                margin: 20px auto;
+            }
+            
+            form {
+                padding: 15px;
+                gap: 15px;
+            }
+            
+            button {
+                width: 100%;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper_header">
+        <div class="header">
+            <div class="logo_box">
+                <a href="/" style="display: flex; align-items: center; text-decoration: none; color: inherit;">
+                    <img src="/static/img/image.png" alt="Логотип">
+                    <p class="title_header">Справочник сведений о кладбищах и местах захоронений на них</p>
+                </a>
+            </div>
+            <div class="wrapper_log_exit">
+                <div class="nick_person {% if types == -1 %}admin{% endif %}">
+                    {% if types == -1 %}
+                        <a href="/admin">Администратор</a>
+                    {% else %}
+                        {{ list_obr[types] }}
+                    {% endif %}
+                </div>
+                <a href="/logout">Выйти</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="body_input">
+        <form method="post">
+            {% if item is defined %}
+            <div class="form-group">
+                <label>Дата заполнения:</label>
+                <input type="text" name="ID2" maxlength="255" {% if item is defined %} value="{{ item.TIME | datetime }}" {% endif %} class="disabled_input" disabled required>
+            </div>
+            {% endif %}
+
+            {% if item is defined %}
+            <div class="form-group">
+                <label>Дата изменения:</label>
+                <input type="text" name="ID2" maxlength="255" {% if item is defined %} value="{{ item.TIME_SET | datetime }}" {% endif %} class="disabled_input" disabled required>
+            </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label>Наименование субъекта РФ(*):</label>
+                <input type="text" class="disabled_input" name="REGION48" maxlength="255" value="Донецкая Народная Республика" required readonly>
+            </div>
+
+            <div class="form-group">
+                <div>
+                    <label for="region">Муниципальное образование(*):</label>
+                    {% if last_line is defined %}<label style="white-space: nowrap;">{{ list_obr[last_line.MIN_OBR] }}</label>{% endif %}
+                </div>
+                <select name="MIN_OBR" id="region" {% if item is defined and (item.AUTHOR != nickid and nickid != 0) %}class="disabled_input" disabled {% endif %} required>
+                    {% for type in list_obr %}
+                        <option value="{{ loop.index0 }}" {% if item is defined and loop.index0 == item.MIN_OBR %}selected{% elif loop.index0 == types %}selected{% endif %} >{{ type }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        
+            <div class="form-group">
+                <div>
+                    <label>ID кладбища/территории(*):</label>
+                    {% if last_line is defined %}<label style="white-space: nowrap;">{{ last_line.ID2 }}</label>{% endif %}
+                </div>
+                <input type="text" name="ID2" maxlength="255" {% if item is defined %} value="{{ item.ID2 }}" {% endif %} {% if item is defined and (item.AUTHOR != nickid  and nickid  != 0) %}class="disabled_input" disabled {% endif %} required>
+            </div>
+        
+            <div class="form-group">
+                <div>
+                    <label>Название кладбища(*):</label>
+                    {% if last_line is defined %}<label style="white-space: nowrap;">{{ last_line.NAME3 }}</label>{% endif %}
+                </div>
+                <input type="text" name="NAME3" maxlength="255" {% if item is defined %} value="{{ item.NAME3 }}" {% endif %}{% if item is defined and (item.AUTHOR != nickid  and nickid  != 0) %}class="disabled_input" disabled {% endif %} required>
+            </div>
+        
+            <div class="form-group">
+                <div>
+                    <label for="type">Тип кладбища:</label>
+                    {% if last_line is defined %}<label style="white-space: nowrap;">{{ list_type[last_line.TYPE_CEMETERY4] }}</label>{% endif %}
+                </div>
+                <select name="TYPE_CEMETERY4" id="type" {% if item is defined and (item.AUTHOR != nickid  and nickid  != 0) %}class="disabled_input" disabled {% endif %} required>
+                    {% for type in list_type %}
+                        <option value="{{ loop.index0 }}" {% if item is defined and loop.index0 == item.TYPE_CEMETERY4 %}selected{% endif %}>{{ type }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <div>
+                    <label for="status">Статус кладбища:</label>
+                    {% if last_line is defined %}<label style="white-space: nowrap;">{{ list_status[last_line.VALID5] }}</label>{% endif %}
+                </div>
+                <select name="VALID5" id="status" {% if item is defined and (item.AUTHOR != nickid and nickid != 0) %}class="disabled_input" disabled {% endif %}  required>
+                    {% for type in list_status %}
+                        <option value="{{ loop.index0 }}" {% if item is defined and loop.index0 == item.VALID5 %}selected{% endif %}>{{ type }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <div>
+                    <label>Количество фактических захоронений:</label>
+                    {% if last_line is defined %}<label style="white-space: nowrap;">{{ last_line.QUANTITY_ACTUAL_BURIALS6 }}</label>{% endif %}
+                </div>
+                <input type="text" name="QUANTITY_ACTUAL_BURIALS6" maxlength="255" {% if item is defined %} value="{{ item.QUANTITY_ACTUAL_BURIALS6 }}" {% endif %} {% if item is defined and (item.AUTHOR != nickid and nickid != 0) %}class="disabled_input" disabled {% endif %} >
+            </div>
+        
+            <div class="form-group">
+                <div>
+                    <label>Количество плановых захоронений:</label>
+                    {% if last_line is defined %}<label style="white-space: nowrap;">{{ last_line.QUANTITY_PLANNED_BURIALS7 }}</label>{% endif %}
+                </div>
+                <input type="text" name="QUANTITY_PLANNED_BURIALS7" maxlength="255" {% if item is defined %} value="{{ item.QUANTITY_PLANNED_BURIALS7 }}" {% endif %} {% if item is defined and (item.AUTHOR != nickid and nickid != 0) %}class="disabled_input" disabled {% endif %} >
+            </div>
+        
+            <div class="form-group">
+                <div>
+                    <label>Адрес:</label>
+                    {% if last_line is defined %}<label style="white-space: nowrap;">{{ last_line.ADDRESS8 }}</label>{% endif %}
+                </div>
+                <div class="search-container">
+                    <input type="text" id="AddressInput" name="ADDRESS8" maxlength="255" {% if item is defined %} value="{{ item.ADDRESS8 }}" {% endif %} {% if item is defined and (item.AUTHOR != nickid and nickid != 0) %}class="disabled_input" disabled {% endif %} > 
+                    <ul id="address-suggestions"></ul>
+                </div>
+            </div>
+        
+            <div class="form-group">
+                <div>
+                    <label>Кадастровый номер:</label>
+                    {% if last_line is defined %}<label style="white-space: nowrap;">{{ last_line.CADASTRAL_NUMBER9 }}</label>{% endif %}
+                </div>
+                <input type="text" name="CADASTRAL_NUMBER9" maxlength="255" {% if item is defined %} value="{{ item.CADASTRAL_NUMBER9 }}" {% endif %} {% if item is defined and (item.AUTHOR != nickid and nickid != 0) %}class="disabled_input" disabled {% endif %} >
+            </div>
+        
+            <div class="form-group">
+                <div>
+                    <label>Координаты:</label>
+                    {% if last_line is defined %}<label style="white-space: nowrap;">{{ last_line.COORDINATES_LATITUDE_LONGITUDE10 }}</label>{% endif %}
+                </div>
+                <input type="text" id="coordInput" name="COORDINATES_LATITUDE_LONGITUDE10" maxlength="255" {% if item is defined %} value="{{ item.COORDINATES_LATITUDE_LONGITUDE10 }}" {% endif %}{% if item is defined and (item.AUTHOR != nickid and nickid != 0) %}class="disabled_input" disabled {% endif %} >
+            </div>
+        
+            <div class="form-group">
+                <div>
+                    <label>Площадь:</label>
+                    {% if last_line is defined %}<label style="white-space: nowrap;">{{ last_line.AREA11 }}</label>{% endif %}
+                </div>
+                <input type="text" name="AREA11" maxlength="255" {% if item is defined %} value="{{ item.AREA11 }}" {% endif %} {% if item is defined and (item.AUTHOR != nickid and nickid != 0) %}class="disabled_input" disabled {% endif %} >
+            </div>
+        
+            <div class="form-group">
+                <div>
+                    <label>Вид собственности:</label>
+                    {% if last_line is defined %}<label style="white-space: nowrap;">{{ last_line.TYPE_PROPERTY12 }}</label>{% endif %}
+                </div>
+                <input type="text" name="TYPE_PROPERTY12" maxlength="255" {% if item is defined %} value="{{ item.TYPE_PROPERTY12 }}" {% endif %} {% if item is defined and (item.AUTHOR != nickid and nickid != 0) %}class="disabled_input" disabled {% endif %} >
+            </div>
+        
+            <div class="form-group">
+                <div>
+                    <label>Правообладатель:</label>
+                    {% if last_line is defined %}<label style="white-space: nowrap;">{{ last_line.OWNER13 }}</label>{% endif %}
+                </div>
+                <input type="text" name="OWNER13" maxlength="255" {% if item is defined %} value="{{ item.OWNER13 }}" {% endif %} {% if item is defined and (item.AUTHOR != nickid and nickid != 0) %}class="disabled_input" disabled {% endif %} >
+            </div>
+        
+            <div class="form-group">
+                <div>
+                    <label>Правоустанавливающие документы:</label>
+                    {% if last_line is defined %}<label style="white-space: nowrap;">{{ last_line.TITLE_DOCUMENTS14 }}</label>{% endif %}
+                </div>
+                <input type="text" name="TITLE_DOCUMENTS14" maxlength="255" {% if item is defined %} value="{{ item.TITLE_DOCUMENTS14 }}" {% endif %} {% if item is defined and (item.AUTHOR != nickid and nickid != 0) %}class="disabled_input" disabled {% endif %} >
+            </div>
+        
+            <div class="form-group">
+                <div>
+                    <label>Наименование организации:</label>
+                    {% if last_line is defined %}<label style="white-space: nowrap;">{{ last_line.ORGANIZATION_NAME15 }}</label>{% endif %}
+                </div>
+                <input type="text" id="organizationInput" name="ORGANIZATION_NAME15" maxlength="255" {% if item is defined %} value="{{ item.ORGANIZATION_NAME15 }}" {% endif %} {% if item is defined and (item.AUTHOR != nickid and nickid != 0) %}class="disabled_input" disabled {% endif %} >
+            </div>
+        
+            <div class="form-group">
+                <div>
+                    <label>Юридический адрес:</label>
+                    {% if last_line is defined %}<label style="white-space: nowrap;">{{ last_line.LEGAL_ADDRESS16 }}</label>{% endif %}
+                </div>
+                <div class="search-container">
+                    <input type="text" id="legalAddressInput" name="LEGAL_ADDRESS16" maxlength="255" {% if item is defined %} value="{{ item.LEGAL_ADDRESS16 }}" {% endif %} {% if item is defined and (item.AUTHOR != nickid and nickid != 0) %}class="disabled_input" disabled {% endif %} >
+                    <ul id="legal-suggestions"></ul>
+                </div>
+            </div>
+        
+            <div class="form-group">
+                <div>
+                    <label>Фактический адрес:</label>
+                    {% if last_line is defined %}<label style="white-space: nowrap;">{{ last_line.LOCATION_ADDRESS17 }}</label>{% endif %}
+                </div>
+                <div class="search-container">
+                    <input type="text" id="locationAddressInput" name="LOCATION_ADDRESS17" maxlength="255" {% if item is defined %} value="{{ item.LOCATION_ADDRESS17 }}" {% endif %} {% if item is defined and (item.AUTHOR != nickid and nickid != 0) %}class="disabled_input" disabled {% endif %} >
+                    <ul id="location-suggestions"></ul>
+                </div>
+            </div>
+        
+            <div class="form-group">
+                <div>
+                    <label>ОГРН:</label>
+                    {% if last_line is defined %}<label style="white-space: nowrap;">{{ last_line.OGRN18 }}</label>{% endif %}
+                </div>
+                <input type="text" id="ogrnInput" name="OGRN18" maxlength="255" {% if item is defined %} value="{{ item.OGRN18 }}" {% endif %} {% if item is defined and (item.AUTHOR != nickid and nickid != 0) %}class="disabled_input" disabled {% endif %} >
+            </div>
+        
+            <div class="form-group">
+                <div>
+                    <label>ИНН:</label>
+                    {% if last_line is defined %}<label style="white-space: nowrap;">{{ last_line.INN19 }}</label>{% endif %}
+                </div>
+                <div class="search-container" style="display: flex; gap: 10px;">
+                    <input type="text" id="innInput" name="INN19" maxlength="255" style="flex: 1;"
+                        {% if item is defined %} value="{{ item.INN19 }}" {% endif %}
+                        {% if item is defined and (item.AUTHOR != nickid and nickid != 0) %}class="disabled_input" disabled{% endif %}>
+                    
+                    <button id="searchBtn" type="button" style="flex: 0 0 auto; width: auto; padding: 10px 15px; margin-top: 0;">
+                        🔍 Поиск
+                    </button>
+                </div>
+            </div>
+        
+            <div class="form-group">
+                <div>
+                    <label>КПП:</label>
+                    {% if last_line is defined %}<label style="white-space: nowrap;">{{ last_line.KPP20 }}</label>{% endif %}
+                </div>
+                <input type="text" id="kppInput" name="KPP20" maxlength="255" {% if item is defined %} value="{{ item.KPP20 }}" {% endif %} {% if item is defined and (item.AUTHOR != nickid and nickid != 0) %}class="disabled_input" disabled {% endif %} >
+            </div>
+        
+            <div class="form-group">
+                <div>
+                    <label>ОКТМО:</label>
+                    {% if last_line is defined %}<label style="white-space: nowrap;">{{ last_line.OKTMO21 }}</label>{% endif %}
+                </div>
+                <input type="text" name="OKTMO21" maxlength="255" {% if item is defined %} value="{{ item.OKTMO21 }}" {% endif %} {% if item is defined and (item.AUTHOR != nickid and nickid != 0) %}class="disabled_input" disabled {% endif %} >
+            </div>
+        
+            <div class="form-group">
+                <div>
+                    <label>ОКАТО:</label>
+                    {% if last_line is defined %}<label style="white-space: nowrap;">{{ last_line.REGOKATO22 }}</label>{% endif %}
+                </div>
+                <input type="text" name="REGOKATO22" maxlength="255" {% if item is defined %} value="{{ item.REGOKATO22 }}" {% endif %} {% if item is defined and (item.AUTHOR != nickid and nickid != 0) %}class="disabled_input" disabled {% endif %} >
+            </div>
+        
+            <div class="form-group">
+                <label>autokey(*): (заполняется автоматически госуслугами)</label>
+                <input type="text" name="autokey" maxlength="255" {% if item is defined %} value="{{ item.autokey }}" {% endif %} required class="disabled_input" disabled>
+            </div>
+
+            <div class="button-group" style="display: flex; gap: 15px; flex-wrap: wrap; justify-content: center;">
+                {% if (item is defined and not (item.AUTHOR != nickid and nickid != 0)) or not item is defined %}
+                <button type="submit">{% if item is defined %}Сохранить{% else %}Добавить{% endif %}</button>
+                {% endif %}
+                
+                {% if item is defined %}
+                <button type="button" onclick="window.location.href='/'">Отмена</button>
+                {% endif %}            
+                
+                {% if item is defined and not (item.AUTHOR != nickid and nickid != 0) %}
+                <button type="button" onclick="deleteItem({{ item.ID }})" class="btn-delete">Удалить</button>            
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <script>
+        async function deleteItem(id) {
+            if (!confirm('Вы уверены, что хотите удалить эту запись?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/delete/${id}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                if (response.ok) {
+                    window.location.href = '/';
+                } else {
+                    alert('Ошибка удаления записи. Пожалуйста, попробуйте еще раз позже.');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Произошла ошибка при обработке запроса.');
+            }
+        }
+
+        function attachAddressAutocomplete(inputId, suggestionId, updateCoordinates = false) {
+            const input = document.getElementById(inputId);
+            const suggestionBox = document.getElementById(suggestionId);
+            const coordsInput = updateCoordinates ? document.querySelector('input[name="COORDINATES_LATITUDE_LONGITUDE10"]') : null;
+
+            if (!input || !suggestionBox) return;
+
+            let timer;
+
+            input.addEventListener("input", function() {
+                clearTimeout(timer);
+                const query = input.value.trim();
+                
+                if (query.length < 3) {
+                    suggestionBox.style.display = "none";
+                    return;
+                }
+
+                timer = setTimeout(() => {
+                    fetch(`https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&accept-language=ru&q=${encodeURIComponent(query)}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            suggestionBox.innerHTML = "";
+                            
+                            if (data.length === 0) {
+                                suggestionBox.style.display = "none";
+                                return;
+                            }
+                            
+                            data.slice(0, 5).forEach(item => {
+                                const li = document.createElement("li");
+                                li.textContent = item.display_name;
+                                li.addEventListener("click", () => {
+                                    input.value = item.display_name;
+                                    if (updateCoordinates && coordsInput) {
+                                        coordsInput.value = `${item.lat}, ${item.lon}`;
+                                    }
+                                    suggestionBox.style.display = "none";
+                                });
+                                suggestionBox.appendChild(li);
+                            });
+                            
+                            const rect = input.getBoundingClientRect();
+                            suggestionBox.style.top = (rect.bottom + window.scrollY) + "px";
+                            suggestionBox.style.left = (rect.left + window.scrollX) + "px";
+                            suggestionBox.style.width = rect.width + "px";
+                            suggestionBox.style.display = "block";
+                        })
+                        .catch(error => {
+                            console.error('Error fetching address suggestions:', error);
+                        });
+                }, 300);
+            });
+
+            // Скрываем подсказки при клике вне поля и списка
+            document.addEventListener("click", function(e) {
+                if (!suggestionBox.contains(e.target) && e.target !== input) {
+                    suggestionBox.style.display = "none";
+                }
+            });
+        }
+
+        // Функция для поиска по ИНН
+        async function searchByInn(inn) {
+            try {
+                const response = await fetch(`/api/search_inn`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ inn: inn })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Ошибка запроса: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                // Заполняем поля формы полученными данными
+                if (data) {
+                    document.getElementById("ogrnInput").value = data.ogrn || '';
+                    document.getElementById("kppInput").value = data.kpp || '';
+                    document.getElementById("organizationInput").value = data.name || '';
+                }
+            } catch (error) {
+                console.error('Ошибка при поиске по ИНН:', error);
+                alert('Не удалось получить данные организации. Пожалуйста, введите информацию вручную.');
+            }
+        }
+
+        // Инициализация автозаполнения
+        document.addEventListener("DOMContentLoaded", function() {
+            attachAddressAutocomplete("AddressInput", "address-suggestions", true);
+            attachAddressAutocomplete("legalAddressInput", "legal-suggestions", false);
+            attachAddressAutocomplete("locationAddressInput", "location-suggestions", false);
+            
+            // Обработчик поиска по ИНН
+            document.getElementById("searchBtn").addEventListener("click", function() {
+                const inn = document.getElementById("innInput").value.trim();
+                if (inn) {
+                    searchByInn(inn);
+                } else {
+                    alert("Введите ИНН для поиска");
+                }
+            });
+        });
+    </script>
+</body>
+</html>
